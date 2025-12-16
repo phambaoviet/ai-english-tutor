@@ -1,0 +1,30 @@
+/* styles.css */
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #f8fafc;
+}
+
+.pulse-ring {
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(13, 110, 253, 0.6); /* bootstrap primary */
+  }
+  70% {
+    box-shadow: 0 0 0 15px rgba(13, 110, 253, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(13, 110, 253, 0);
+  }
+}
+
+/* chat helpers */
+.chat-wrap {
+  max-width: 920px;
+}
+
+.msg-bubble {
+  max-width: 85%;
+}

@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI English Tutor - Realtime</title>
+
+    <link rel="stylesheet" href="./styles.css" />
+
+    <!-- Bootstrap 5 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    ></script>
+
+    <!-- React + Babel -->
+    <script
+      crossorigin
+      src="https://unpkg.com/react@18/umd/react.development.js"
+    ></script>
+    <script
+      crossorigin
+      src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"
+    ></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useRef } = React;
+
+      // --- ICONS ---
+      const Icons = {
+        Mic: () => (
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+        ),
+        Send: () => (
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        ),
+        Bot: () => (
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+            <circle cx="12" cy="5" r="2"></circle>
+            <path d="M12 7v4"></path>
+            <line x1="8" y1="16" x2="8" y2="16"></line>
+            <line x1="16" y1="16" x2="16" y2="16"></line>
+          </svg>
+        ),
+        User: () => (
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        ),
+        Settings: () => (
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        ),
+        Check: () => (
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        ),
+      };
+
+      const App = () => {
+        const [messages, setMessages] = useState([
+          {
+            id: 1,
+            text: "Hello! I am your AI English Tutor. Let's start!",
+            sender: 'ai',
+          },
+        ]);
+        const [inputText, setInputText] = useState('');
+        const [apiKey, setApiKey] = useState('');
+        const [availableModels, setAvailableModels] = useState([]);
+        const [selectedModel, setSelectedModel] = useState('');
+        const [keyStatus, setKeyStatus] = useState('idle');
+        const [language, setLanguage] = useState('en-US');
+        const [isRecording, setIsRecording] = useState(false);
+        const [isThinking, setIsThinking] = useState(false);
+        const [showKeyModal, setShowKeyModal] = useState(true);
+        const [isFileProtocol, setIsFileProtocol] = useState(false);
+
+        const messagesEndRef = useRef(null);
+
+        useEffect(() => {
+          if (window.location.protocol === 'file:') setIsFileProtocol(true);
+          messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+        }, [messages, isThinking]);
+
+        const checkKeyAndFetchModels = async () => {
+          if (!apiKey) return;
+          setKeyStatus('checking');
+          try {
+            const response = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`
+            );
+            if (!response.ok) throw new Error('Key Error');
+            const data = await response.json();
+            const validModels = data.models
+              .filter((m) =>
+                m.supportedGenerationMethods.includes('generateContent')
+              )
+              .map((m) => m.name.replace('models/', ''));
+            if (validModels.length > 0) {
+              setAvailableModels(validModels);
+              const preferred =
+                validModels.find((m) => m.includes('gemini-1.5-flash')) ||
+                validModels[0];
+              setSelectedModel(preferred);
+              setKeyStatus('valid');
+            } else {
+              throw new Error('No models');
+            }
+          } catch (error) {
+            console.error(error);
+            setKeyStatus('invalid');
+            alert('Lỗi Key hoặc Mạng! Vui lòng kiểm tra lại.');
+          }
+        };
+
+        const callGemini = async (userText) => {
+          if (!apiKey || !selectedModel)
+            return 'Please set API Key in Settings first.';
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${apiKey}`;
+
+          const sysPrompt =
+            language === 'en-US'
+              ? `You are a friendly English Tutor. User says: "${userText}". Reply in English naturally.`
+              : `Bạn là trợ lý AI. Người dùng nói: "${userText}". Hãy trả lời bằng Tiếng Việt.`;
+
+          try {
+            const response = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: sysPrompt }] }],
+              }),
+            });
+
+            if (!response.ok) {
+              const err = await response.json();
+              return `System Error (${response.status}): ${
+                err.error?.message || 'Quota Exceeded or Network Error'
+              }`;
+            }
+
+            const data = await response.json();
+            return (
+              data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response.'
+            );
+          } catch (error) {
+            return 'Network Connection Failed. Please check your internet.';
+          }
+        };
+
+        const speak = (text) => {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = language;
+            window.speechSynthesis.speak(utterance);
+          }
+        };
+
+        const sendMessage = async (text) => {
+          if (!text || !text.trim()) return;
+          setMessages((prev) => [
+            ...prev,
+            { id: Date.now(), text, sender: 'user' },
+          ]);
+          setInputText('');
+          setIsThinking(true);
+
+          const reply = await callGemini(text);
+
+          setMessages((prev) => [
+            ...prev,
+            { id: Date.now() + 1, text: reply, sender: 'ai' },
+          ]);
+          setIsThinking(false);
+
+          if (!reply.includes('Error') && !reply.includes('Failed'))
+            speak(reply);
+        };
+
+        const startRecord = () => {
+          if (isFileProtocol) {
+            alert(
+              '⛔ LỖI MÔI TRƯỜNG:\nBạn đang chạy file trực tiếp (file://).\nTrình duyệt CHẶN Micro ở chế độ này.\n\n👉 Vui lòng mở bằng Live Server (http://127.0.0.1...)'
+            );
+            return;
+          }
+
+          const SpeechRecognition =
+            window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SpeechRecognition)
+            return alert('Trình duyệt không hỗ trợ Mic. Vui lòng dùng Chrome.');
+
+          const recognition = new SpeechRecognition();
+          recognition.lang = language;
+          recognition.interimResults = false;
+          recognition.maxAlternatives = 1;
+
+          recognition.onstart = () => setIsRecording(true);
+          recognition.onend = () => setIsRecording(false);
+
+          recognition.onresult = (e) => {
+            const transcript = e.results[0][0].transcript;
+            setInputText(transcript);
+            setTimeout(() => sendMessage(transcript), 500);
+          };
+
+          recognition.onerror = (event) => {
+            console.error('Mic Error:', event.error);
+            setIsRecording(false);
+
+            if (event.error === 'not-allowed') {
+              alert(
+                '🔴 Lỗi: Bạn đã chặn quyền Micro. Bấm ổ khóa trên thanh địa chỉ để mở lại.'
+              );
+            } else if (event.error === 'network') {
+              alert(
+                '🔴 Lỗi Mạng (Network): Không thể kết nối tới Google Voice Server. Kiểm tra Wifi/VPN.'
+              );
+            } else if (event.error !== 'no-speech') {
+              alert('Lỗi Micro: ' + event.error);
+            }
+          };
+
+          try {
+            recognition.start();
+          } catch (err) {
+            alert('Không thể khởi động Mic.');
+          }
+        };
+
+        return (
+          <div className="vh-100 d-flex align-items-stretch justify-content-center p-2">
+            <div className="chat-wrap w-100">
+              <div className="card shadow-lg border-0 h-100 overflow-hidden">
+                {/* Warning file:// */}
+                {isFileProtocol && (
+                  <div className="alert alert-danger py-2 mb-0 text-center fw-bold rounded-0">
+                    ⚠️ CẢNH BÁO: Đang chạy file://. Micro sẽ không hoạt động.
+                    Hãy dùng Live Server.
+                  </div>
+                )}
+
+                {/* Header */}
+                <div className="bg-primary text-white p-3 d-flex justify-content-between align-items-center">
+                  <div className="d-flex align-items-center gap-2 fw-bold">
+                    <Icons.Bot />
+                    <span className="fs-5">AI English Tutor</span>
+                    <span className="badge text-bg-dark text-uppercase ms-2">
+                      {language === 'en-US' ? 'EN' : 'VN'}
+                    </span>
+                  </div>
+
+                  <button
+                    onClick={() => setShowKeyModal(true)}
+                    className="btn btn-primary position-relative border-0"
+                    title="Settings"
+                  >
+                    <Icons.Settings />
+                    {keyStatus === 'invalid' && (
+                      <span
+                        className="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"
+                        style={{ width: '10px', height: '10px' }}
+                      />
+                    )}
+                  </button>
+                </div>
+
+                {/* Chat area */}
+                <div className="flex-grow-1 overflow-auto p-3 bg-light">
+                  <div className="d-flex flex-column gap-3">
+                    {messages.map((msg) => {
+                      const isUser = msg.sender === 'user';
+                      const isError =
+                        msg.text.includes('Error') ||
+                        msg.text.includes('Failed');
+
+                      return (
+                        <div
+                          key={msg.id}
+                          className={`d-flex ${
+                            isUser
+                              ? 'justify-content-end'
+                              : 'justify-content-start'
+                          }`}
+                        >
+                          <div
+                            className={`d-flex gap-2 msg-bubble ${
+                              isUser ? 'flex-row-reverse' : ''
+                            }`}
+                          >
+                            <div
+                              className={`rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 text-white`}
+                              style={{
+                                width: 36,
+                                height: 36,
+                                background: isUser ? '#0d6efd' : '#198754', // primary / success
+                              }}
+                            >
+                              {isUser ? <Icons.User /> : <Icons.Bot />}
+                            </div>
+
+                            <div
+                              className={`p-3 rounded-3 small ${
+                                isUser
+                                  ? 'text-white'
+                                  : isError
+                                  ? 'bg-danger-subtle text-danger border'
+                                  : 'bg-white border'
+                              }`}
+                              style={{
+                                background: isUser ? '#0d6efd' : undefined,
+                              }}
+                            >
+                              {msg.text}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    {isThinking && (
+                      <div className="text-muted small ms-5 fst-italic">
+                        Thinking...
+                      </div>
+                    )}
+
+                    <div ref={messagesEndRef} />
+                  </div>
+                </div>
+
+                {/* Input area */}
+                <div className="border-top p-3 bg-white">
+                  <div className="d-flex align-items-center gap-2">
+                    <button
+                      onClick={startRecord}
+                      disabled={isThinking}
+                      className={`btn ${
+                        isRecording ? 'btn-danger pulse-ring' : 'btn-light'
+                      } rounded-circle`}
+                      style={{ width: 46, height: 46 }}
+                      title="Mic"
+                    >
+                      <Icons.Mic />
+                    </button>
+
+                    <input
+                      className="form-control rounded-pill"
+                      placeholder={
+                        language === 'en-US'
+                          ? 'Speak (Auto-send) or Type...'
+                          : 'Nói (Tự gửi) hoặc Nhập...'
+                      }
+                      value={inputText}
+                      onChange={(e) => setInputText(e.target.value)}
+                      onKeyDown={(e) =>
+                        e.key === 'Enter' && sendMessage(inputText)
+                      }
+                      disabled={isThinking}
+                    />
+
+                    <button
+                      onClick={() => sendMessage(inputText)}
+                      disabled={!inputText.trim() || isThinking}
+                      className="btn btn-primary rounded-circle"
+                      style={{ width: 46, height: 46 }}
+                      title="Send"
+                    >
+                      <Icons.Send />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Settings modal (React render, Bootstrap styles) */}
+                {showKeyModal && (
+                  <>
+                    <div
+                      className="modal fade show d-block"
+                      tabIndex="-1"
+                      role="dialog"
+                    >
+                      <div
+                        className="modal-dialog modal-dialog-centered"
+                        role="document"
+                      >
+                        <div className="modal-content border-0 shadow-lg">
+                          <div className="modal-header">
+                            <h5 className="modal-title fw-bold">Cài đặt</h5>
+                            <button
+                              type="button"
+                              className="btn-close"
+                              onClick={() => setShowKeyModal(false)}
+                              aria-label="Close"
+                            ></button>
+                          </div>
+
+                          <div className="modal-body">
+                            <div className="mb-3">
+                              <label className="form-label fw-medium">
+                                Google API Key
+                              </label>
+                              <div className="d-flex gap-2">
+                                <input
+                                  type="password"
+                                  className={`form-control ${
+                                    keyStatus === 'valid' ? 'is-valid' : ''
+                                  }`}
+                                  placeholder="AIza..."
+                                  value={apiKey}
+                                  onChange={(e) => {
+                                    setApiKey(e.target.value);
+                                    setKeyStatus('idle');
+                                  }}
+                                />
+                                <button
+                                  onClick={checkKeyAndFetchModels}
+                                  disabled={!apiKey || keyStatus === 'checking'}
+                                  className="btn btn-dark d-flex align-items-center gap-1"
+                                >
+                                  {keyStatus === 'checking' ? (
+                                    '...'
+                                  ) : (
+                                    <>
+                                      <Icons.Check /> Check
+                                    </>
+                                  )}
+                                </button>
+                              </div>
+                              {keyStatus === 'valid' && (
+                                <div className="form-text text-success fw-semibold">
+                                  ✅ Key OK.
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="mb-3">
+                              <label className="form-label fw-medium">
+                                Ngôn ngữ nói (Mic Language)
+                              </label>
+                              <div className="d-flex gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setLanguage('en-US')}
+                                  className={`btn w-100 ${
+                                    language === 'en-US'
+                                      ? 'btn-primary'
+                                      : 'btn-outline-secondary'
+                                  }`}
+                                >
+                                  🇺🇸 English
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setLanguage('vi-VN')}
+                                  className={`btn w-100 ${
+                                    language === 'vi-VN'
+                                      ? 'btn-danger'
+                                      : 'btn-outline-secondary'
+                                  }`}
+                                >
+                                  🇻🇳 Tiếng Việt
+                                </button>
+                              </div>
+                            </div>
+
+                            <div className="mb-2">
+                              <label className="form-label fw-medium">
+                                AI Model
+                              </label>
+                              <select
+                                className="form-select"
+                                value={selectedModel}
+                                onChange={(e) =>
+                                  setSelectedModel(e.target.value)
+                                }
+                                disabled={availableModels.length === 0}
+                              >
+                                {availableModels.length === 0 ? (
+                                  <option>...</option>
+                                ) : (
+                                  availableModels.map((m) => (
+                                    <option key={m} value={m}>
+                                      {m}
+                                    </option>
+                                  ))
+                                )}
+                              </select>
+                            </div>
+                          </div>
+
+                          <div className="modal-footer">
+                            <button
+                              type="button"
+                              onClick={() => setShowKeyModal(false)}
+                              className="btn btn-primary w-100"
+                            >
+                              Lưu & Bắt đầu
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="modal-backdrop fade show"></div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
